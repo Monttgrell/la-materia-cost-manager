@@ -18,9 +18,9 @@ Legend: `[ ]` Pending · `[~]` In Progress · `[x]` Done · `[!]` Blocked
 - [x] `T-023` Write comprehensive unit tests (reference case, 4 bases, rounding/residuals, multi-currency, edge/error cases, perf 500×30 <= 3s, >= 90% coverage)
 
 ## Phase 3 — Persistence & Migrations
-- [ ] `T-030` Define SQLAlchemy 2.x schema for all 14+ entities with FK constraints, indexes, exact Decimal storage
-- [ ] `T-031` Configure SQLite engine (FK pragma, WAL, atomic transactions, local/portable storage paths, single-instance lock file)
-- [ ] `T-032` Configure Alembic and generate initial migration; write migration & persistence integration tests
+- [x] `T-030` Define SQLAlchemy 2.x schema for all 14+ entities with FK constraints, indexes, exact Decimal storage
+- [x] `T-031` Configure SQLite engine (FK pragma, WAL, atomic transactions, local/portable storage paths, single-instance lock file)
+- [x] `T-032` Configure Alembic and generate initial migration; write migration & persistence integration tests
 
 ## Phase 4 & 8 Core — Application Services, Auth, Audit, Backups
 - [ ] `T-040` Implement Argon2id auth, first-admin setup, RBAC enforcement in `application/`, and immutable audit service (`RF-08`, `RNF-01`)

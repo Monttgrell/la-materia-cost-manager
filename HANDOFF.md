@@ -3,17 +3,17 @@
 - **Last Updated**: 2026-12-03
 - **Branch**: `develop`
 - **Last Pushed Commit**: `869192e` (initial commit — Phase 0 commit pending)
-- **Current Task**: Phases 1 & 2 complete (`T-010`..`T-023`). Domain engine verified (22/22 tests, 91% domain coverage, Ruff clean).
-- **Next Task**: `T-030`..`T-032` — SQLAlchemy 2.x ORM models, SQLite pragmas/lock/storage paths, Alembic initial migration, and persistence tests.
+- **Current Task**: Phase 3 complete (`T-030`..`T-032`). All 25 unit + integration tests passing, Ruff clean.
+- **Next Task**: `T-040`..`T-044` — Application services (Auth/Argon2id/RBAC, Audit, Suppliers, Products, Imports/Calculation/Versioning/Close/Reopen, Commercial Scenarios, Quotation Groups, Settings & Backups).
 
 ## Relevant Files
-- `pyproject.toml`, `uv.lock`, `.python-version`
-- `src/la_materia/shared/{enums,exceptions,formatting,logging_config}.py`
-- `src/la_materia/domain/{units,rounding,proration,commercial,comparator}.py`
-- `tests/unit/test_{proration,commercial,comparator,performance,formatting_and_units}.py`
+- `alembic.ini`, `migrations/env.py`, `migrations/versions/0001_initial_initial_schema.py`
+- `src/la_materia/infrastructure/{storage.py,security/passwords.py}`
+- `src/la_materia/infrastructure/db/{types,models,session,backup}.py`
+- `tests/integration/test_persistence_and_migrations.py`
 
 ## Tests & Commands
-- `.venv\Scripts\pytest.exe tests/unit --cov=la_materia.domain` -> 22 passed, 91% coverage.
+- `.venv\Scripts\pytest.exe` -> 25 passed.
 - `.venv\Scripts\ruff.exe check src tests` -> 0 errors.
 
 ## Known Blockers / Decisions

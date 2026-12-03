@@ -2,8 +2,8 @@
 
 ## Current Status
 - **Active Branch**: `develop`
-- **Current Phase**: Phases 1 & 2 complete -> Starting Phase 3 (SQLAlchemy models, Alembic migrations, SQLite persistence)
-- **Overall Milestone**: Python 3.12 env + pinned deps + pure domain financial/commercial/comparator engines verified (22/22 unit tests passing, 91% domain branch coverage, 500×30 benchmark < 0.5s).
+- **Current Phase**: Phase 3 complete -> Starting Phase 4 & 8 core (Application services, RBAC, audit, backups)
+- **Overall Milestone**: 15 SQLAlchemy ORM models, ExactDecimal, SQLite FK/WAL/lock, online backups, and Alembic initial migration verified (25/25 tests passing).
 
 ## Phases Overview
 | Phase | Description | Status |
@@ -11,8 +11,8 @@
 | Phase 0 | Repo initialization, ERS preservation, shared memory docs | Done |
 | Phase 1 | Python 3.12 env (`uv`), `pyproject.toml`, package layout, Ruff/Pytest | Done |
 | Phase 2 | Pure domain financial proration, commercial simulator, comparator + unit tests | Done |
-| Phase 3 | SQLAlchemy ORM models, SQLite pragmas/locks, Alembic migrations | In Progress |
-| Phase 4 | Application services (suppliers, products, imports, expenses, calc) | Pending |
+| Phase 3 | SQLAlchemy ORM models, SQLite pragmas/locks, Alembic migrations | Done |
+| Phase 4 | Application services (suppliers, products, imports, expenses, calc) | In Progress |
 | Phase 5 | PySide6 desktop UI (shell, dashboard, masters, imports editor, results) | Pending |
 | Phase 6 | Commercial simulator & quotation comparator UI + services | Pending |
 | Phase 7 | Secure Excel templates, transactional import with preview, reconciled export | Pending |
