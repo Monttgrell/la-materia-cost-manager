@@ -51,9 +51,7 @@ def verify_sqlite_integrity(db_file: Path) -> None:
 
         tables = {
             r[0]
-            for r in cur.execute(
-                "SELECT name FROM sqlite_master WHERE type='table'"
-            ).fetchall()
+            for r in cur.execute("SELECT name FROM sqlite_master WHERE type='table'").fetchall()
         }
         missing = REQUIRED_TABLES - tables
         if missing:
