@@ -3,17 +3,16 @@
 - **Last Updated**: 2026-12-03
 - **Branch**: `develop`
 - **Last Pushed Commit**: `869192e` (initial commit — Phase 0 commit pending)
-- **Current Task**: Phase 3 complete (`T-030`..`T-032`). All 25 unit + integration tests passing, Ruff clean.
-- **Next Task**: `T-040`..`T-044` — Application services (Auth/Argon2id/RBAC, Audit, Suppliers, Products, Imports/Calculation/Versioning/Close/Reopen, Commercial Scenarios, Quotation Groups, Settings & Backups).
+- **Current Task**: Application services (`T-040`..`T-044`) complete and verified end-to-end (26/26 tests, Ruff clean).
+- **Next Task**: `T-050`..`T-052` — Secure Excel templates, preview + transactional import, and reconciled exports with formula-injection neutralization.
 
 ## Relevant Files
-- `alembic.ini`, `migrations/env.py`, `migrations/versions/0001_initial_initial_schema.py`
-- `src/la_materia/infrastructure/{storage.py,security/passwords.py}`
-- `src/la_materia/infrastructure/db/{types,models,session,backup}.py`
-- `tests/integration/test_persistence_and_migrations.py`
+- `src/la_materia/application/{security,audit,container}.py`
+- `src/la_materia/application/services/{auth_service,catalog_service,import_service,commercial_service,quotation_service,dashboard_settings_service}.py`
+- `tests/integration/test_application_services.py`
 
 ## Tests & Commands
-- `.venv\Scripts\pytest.exe` -> 25 passed.
+- `.venv\Scripts\pytest.exe` -> 26 passed.
 - `.venv\Scripts\ruff.exe check src tests` -> 0 errors.
 
 ## Known Blockers / Decisions

@@ -23,11 +23,11 @@ Legend: `[ ]` Pending · `[~]` In Progress · `[x]` Done · `[!]` Blocked
 - [x] `T-032` Configure Alembic and generate initial migration; write migration & persistence integration tests
 
 ## Phase 4 & 8 Core — Application Services, Auth, Audit, Backups
-- [ ] `T-040` Implement Argon2id auth, first-admin setup, RBAC enforcement in `application/`, and immutable audit service (`RF-08`, `RNF-01`)
-- [ ] `T-041` Implement Suppliers & Products services with soft-deactivate and referential protection (`RF-01`, `M02`, `M03`)
-- [ ] `T-042` Implement Imports, Lines/Lots, Expenses, Calculation versioning, stale-flagging, close & authorized reopen (`RF-01..RF-05`, `M04..M06`)
-- [ ] `T-043` Implement Commercial Scenarios & Quotation Groups services (`RF-06`, `RF-07`, `M07`, `M08`)
-- [ ] `T-044` Implement Settings, consistent SQLite online backup (`sqlite3.backup`), daily auto-backup, and validated restore (`M11`, `RNF-04`)
+- [x] `T-040` Implement Argon2id auth, first-admin setup, RBAC enforcement in `application/`, and immutable audit service (`RF-08`, `RNF-01`)
+- [x] `T-041` Implement Suppliers & Products services with soft-deactivate and referential protection (`RF-01`, `M02`, `M03`)
+- [x] `T-042` Implement Imports, Lines/Lots, Expenses, Calculation versioning, stale-flagging, close & authorized reopen (`RF-01..RF-05`, `M04..M06`)
+- [x] `T-043` Implement Commercial Scenarios & Quotation Groups services (`RF-06`, `RF-07`, `M07`, `M08`)
+- [x] `T-044` Implement Settings, consistent SQLite online backup (`sqlite3.backup`), daily auto-backup, and validated restore (`M11`, `RNF-04`)
 
 ## Phase 7 — Excel Import / Export
 - [ ] `T-050` Implement `.xlsx` template generator (suppliers, products, imports, lines, expenses) (`RF-09`, `M10`)
