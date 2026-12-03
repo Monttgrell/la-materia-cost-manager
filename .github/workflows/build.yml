@@ -1,0 +1,84 @@
+name: Build — Native Desktop Packages
+
+on:
+  workflow_call:
+    inputs:
+      build_windows:
+        type: boolean
+        default: true
+      build_macos_arm64:
+        type: boolean
+        default: true
+      build_macos_x64:
+        type: boolean
+        default: true
+  workflow_dispatch:
+    inputs:
+      build_windows:
+        description: "Build Windows x86-64 portable ZIP"
+        type: boolean
+        default: true
+      build_macos_arm64:
+        description: "Build macOS Apple Silicon (ARM64) .app ZIP"
+        type: boolean
+        default: true
+      build_macos_x64:
+        description: "Build macOS Intel (x86-64) .app ZIP"
+        type: boolean
+        default: true
+
+jobs:
+  build-windows:
+    if: ${{ inputs.build_windows }}
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+      - run: uv sync --all-extras --frozen
+      - name: Build & smoke-test Windows x64
+        shell: pwsh
+        run: ./scripts/build_windows.ps1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: LaMateria-Windows-x64
+          path: |
+            dist/LaMateria-Windows-x64-Portable.zip
+            dist/LaMateria-Windows-x64-Portable.zip.sha256
+
+  build-macos-arm64:
+    if: ${{ inputs.build_macos_arm64 }}
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+      - run: uv sync --all-extras --frozen
+      - name: Build & smoke-test macOS ARM64
+        run: chmod +x scripts/build_macos.sh && ./scripts/build_macos.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: LaMateria-macOS-arm64
+          path: |
+            dist/LaMateria-macOS-arm64.zip
+            dist/LaMateria-macOS-arm64.zip.sha256
+
+  build-macos-x64:
+    if: ${{ inputs.build_macos_x64 }}
+    runs-on: macos-13
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+      - run: uv sync --all-extras --frozen
+      - name: Build & smoke-test macOS x86_64
+        run: chmod +x scripts/build_macos.sh && ./scripts/build_macos.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: LaMateria-macOS-x86_64
+          path: |
+            dist/LaMateria-macOS-x86_64.zip
+            dist/LaMateria-macOS-x86_64.zip.sha256

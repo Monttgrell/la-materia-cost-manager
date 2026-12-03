@@ -1,0 +1,44 @@
+name: Release — Draft Authorized Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      version_tag:
+        description: "Release tag (e.g. v0.1.0)"
+        type: string
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  build-all:
+    uses: ./.github/workflows/build.yml
+    with:
+      build_windows: true
+      build_macos_arm64: true
+      build_macos_x64: true
+
+  draft-release:
+    needs: build-all
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: release-assets
+          merge-multiple: true
+      - name: Consolidate SHA256SUMS.txt
+        run: |
+          cd release-assets
+          cat *.sha256 > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+      - name: Create Draft GitHub Release (requires manual approval to publish)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "${{ inputs.version_tag }}" \
+            --draft \
+            --title "La Matería Cost Manager ${{ inputs.version_tag }}" \
+            --notes "Paquetes compilados nativamente para Windows x64 y macOS (ARM64 / x86-64). Verifique SHA256SUMS.txt y valide antes de publicar." \
+            release-assets/*.zip release-assets/SHA256SUMS.txt

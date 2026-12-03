@@ -27,6 +27,6 @@ uv run python -m la_materia
 - Arquitectura: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
 - Supuestos pendientes de validación: [docs/ASSUMPTIONS.md](docs/ASSUMPTIONS.md)
 - Matriz de trazabilidad: [docs/TRACEABILITY.md](docs/TRACEABILITY.md)
-- Empaquetado y compilación: `docs/BUILD.md` (Fase 10/11)
-- Manual de usuario: `docs/USER_MANUAL.md` (Fase 11)
+- Empaquetado y compilación: [docs/BUILD.md](docs/BUILD.md)
+- Manual de usuario: [docs/USER_MANUAL.md](docs/USER_MANUAL.md)
 - Limitaciones conocidas: [docs/KNOWN_LIMITATIONS.md](docs/KNOWN_LIMITATIONS.md)

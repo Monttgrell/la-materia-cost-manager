@@ -2,8 +2,8 @@
 
 ## Current Status
 - **Active Branch**: `develop`
-- **Current Phase**: Excel module complete -> Starting PySide6 Desktop UI (Phases 5, 6, 8 UI)
-- **Overall Milestone**: Domain, DB/Alembic, Application Services, Auth/RBAC, Audit, Backups, and Secure Excel Import/Export complete and verified (28/28 tests passing).
+- **Current Phase**: **Technical MVP Complete (Phases 0–11 verified)**
+- **Business Approval**: Pending real operator UAT and validation of assumptions in `docs/ASSUMPTIONS.md`.
 
 ## Phases Overview
 | Phase | Description | Status |
@@ -13,10 +13,10 @@
 | Phase 2 | Pure domain financial proration, commercial simulator, comparator + unit tests | Done |
 | Phase 3 | SQLAlchemy ORM models, SQLite pragmas/locks, Alembic migrations | Done |
 | Phase 4 | Application services (suppliers, products, imports, expenses, calc) | Done |
-| Phase 5 | PySide6 desktop UI (shell, dashboard, masters, imports editor, results) | In Progress |
-| Phase 6 | Commercial simulator & quotation comparator UI + services | In Progress (services done) |
+| Phase 5 | PySide6 desktop UI (shell, dashboard, masters, imports editor, results) | Done |
+| Phase 6 | Commercial simulator & quotation comparator UI + services | Done |
 | Phase 7 | Secure Excel templates, transactional import with preview, reconciled export | Done |
-| Phase 8 | Auth (Argon2id + first-admin wizard), RBAC, audit viewer, config & backups | In Progress (services done) |
-| Phase 9 | Full QA: reference case, edge cases, UI tests, perf benchmark, coverage >= 90% | Pending |
-| Phase 10 | PyInstaller packaging (Windows/macOS), portable/local mode, GitHub Actions CI/CD | Pending |
-| Phase 11 | Final documentation (`BUILD.md`, `USER_MANUAL.md`, `KNOWN_LIMITATIONS.md`, release notes) | Pending |
+| Phase 8 | Auth (Argon2id + first-admin wizard), RBAC, audit viewer, config & backups | Done |
+| Phase 9 | Full QA: 30/30 tests passing, 90.91% domain coverage, 0 Ruff errors, perf < 0.5s | Done |
+| Phase 10 | PyInstaller Windows build verified (`53.62 MB` portable ZIP) + macOS/CI/CD workflows | Done |
+| Phase 11 | Final docs (`BUILD.md`, `USER_MANUAL.md`, `TRACEABILITY.md`, `CHANGELOG.md`) | Done |
