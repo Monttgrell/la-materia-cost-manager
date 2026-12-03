@@ -12,7 +12,7 @@ from la_materia.application.container import AppContainer
 from la_materia.application.services.import_service import ExpenseDraftInput, LineDraftInput
 from la_materia.presentation.dialogs.auth_dialogs import FirstAdminDialog, LoginDialog
 from la_materia.presentation.main_window import MainWindow
-from la_materia.presentation.views.imports_view import ImportsView
+from la_materia.presentation.views.imports_view import ExpenseEditorDialog, ImportsView
 from la_materia.presentation.views.settings_view import SettingsView
 from la_materia.presentation.views.simulator_view import SimulatorView
 from la_materia.shared.enums import ExpenseCategory, ProrationMethod, UserRole
@@ -144,5 +144,76 @@ def test_main_window_all_nine_modules_and_rbac(qtbot, tmp_path: Path) -> None:
         assert set_op.add_user_btn.isEnabled() is False
         assert set_op.restore_btn.isEnabled() is False
         win_op.close()
+    finally:
+        app.close()
+
+
+def test_expense_dialog_validation_and_repeated_save_entries(qtbot, tmp_path: Path) -> None:
+    """Regression test: adding, editing, and saving expenses in ImportsView works cleanly."""
+    app = AppContainer.create(custom_data_dir=tmp_path / "ui_exp", acquire_lock=False)
+    try:
+        admin = app.auth.create_first_admin("admin", "Admin", "AdminPass123!")
+        sup = app.suppliers.create_supplier(admin, "SUP-E", "Proveedor Gastos", "Chile")
+        prod = app.products.create_product(admin, "SKU-E", "Producto E", "unidad")
+        op = app.imports.create_operation(
+            admin, "IMP-EXP-01", sup.id, date(2026, 12, 3), "USD", Decimal("950")
+        )
+        app.imports.save_lines_and_expenses(
+            admin,
+            op.id,
+            lines_data=[
+                LineDraftInput(prod.id, "L1", Decimal("10"), Decimal("50"), "USD", Decimal("950"))
+            ],
+            expenses_data=[],
+        )
+
+        win = MainWindow(app, admin)
+        qtbot.addWidget(win)
+        win.open_import(op.id)
+        imp_view = win._views["imports"]
+        assert isinstance(imp_view, ImportsView)
+
+        # 1. ExpenseEditorDialog defaults blank description to category label & parses 1.250.000
+        dlg = ExpenseEditorDialog(
+            imp_view._draft_lines,
+            import_currency="USD",
+            import_exchange_rate=Decimal("950"),
+        )
+        qtbot.addWidget(dlg)
+        dlg.show()
+        dlg.amount_edit.setText("-500")
+        dlg._on_accept()
+        assert dlg.error_lbl.isVisible() is True  # Blocks negative amount inside dialog
+
+        dlg.amount_edit.setText("1.250.000")
+        dlg.desc_edit.setText("")  # Blank description defaults to category label "Flete"
+        rec1 = dlg.build_record()
+        assert rec1["description"] == "Flete"
+        assert rec1["amount_origin"] == Decimal("1250000")
+        assert rec1["exchange_rate"] == Decimal("1")
+
+        # Switching to USD auto-fills import exchange rate (950)
+        dlg.currency_combo.setCurrentText("USD")
+        assert dlg.rate_edit.text() == "950"
+        assert dlg.rate_edit.isReadOnly() is False
+
+        # 2. Add expense to draft & persist twice (add + update)
+        imp_view._draft_expenses.append(rec1)
+        assert imp_view._persist_entries() is True
+        assert len(imp_view._draft_expenses) == 1
+
+        # Add a second expense and persist again (re-saving existing line & expense IDs)
+        rec2 = dict(rec1)
+        rec2["id"] = "exp-second"
+        rec2["description"] = "Transporte"
+        rec2["amount_origin"] = Decimal("50000")
+        imp_view._draft_expenses.append(rec2)
+        assert imp_view._persist_entries() is True
+        assert len(imp_view._draft_expenses) == 2
+
+        reloaded = app.imports.get_operation_detail(op.id)
+        assert len(reloaded.expenses) == 2
+        assert reloaded.expenses[0].converted_clp == Decimal("1250000")
+        win.close()
     finally:
         app.close()

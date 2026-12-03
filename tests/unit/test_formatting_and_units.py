@@ -25,6 +25,8 @@ def test_formatting_helpers() -> None:
 
 def test_to_decimal_parsing() -> None:
     assert to_decimal("1.234,56") == Decimal("1234.56")
+    assert to_decimal("1.250.000") == Decimal("1250000")
+    assert to_decimal("$1.250.000") == Decimal("1250000")
     assert to_decimal("$45.000") == Decimal("45.000")
     assert to_decimal("1250.50") == Decimal("1250.50")
     assert to_decimal(42) == Decimal("42")

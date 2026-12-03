@@ -349,7 +349,7 @@ class SettingsView(QWidget):
                 actor=self._get_actor(),
                 username=dlg.username_edit.text(),
                 full_name=dlg.full_name_edit.text(),
-                role=dlg.role_combo.currentData(),
+                role=UserRole(dlg.role_combo.currentData()),
                 password=dlg.password_edit.text(),
             )
             self.refresh()
@@ -368,7 +368,7 @@ class SettingsView(QWidget):
                 actor=self._get_actor(),
                 user_id=u.id,
                 full_name=dlg.full_name_edit.text(),
-                role=dlg.role_combo.currentData(),
+                role=UserRole(dlg.role_combo.currentData()),
                 is_active=dlg.active_chk.isChecked(),
             )
             self.refresh()

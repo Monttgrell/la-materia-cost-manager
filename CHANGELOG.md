@@ -3,6 +3,12 @@
 All notable changes to **La Matería Cost Manager** are documented in this file.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and Conventional Commits.
 
+## [Unreleased]
+
+### Fixed
+- **PySide6 `StrEnum` / `QComboBox` coercion bug**: Coerced `ExpenseCategory`, `ProrationMethod`, `ImportStatus`, and `UserRole` returned as plain `str` from Qt `QComboBox.currentData()`, fixing silent failure when saving import expenses, quotation expenses, status filters, and user roles.
+- **Expense & line editor UX**: Added inline dialog validation before closing, defaulted empty expense description to selected category label, locked `CLP` exchange rate to `1`, auto-suggested import exchange rate on foreign currency match, supported Chilean multi-dot thousand separators (e.g. `1.250.000`), and added full error logging/display in `_persist_entries`.
+
 ## [0.1.0] - 2026-12-03 (Technical MVP Complete)
 
 ### Added

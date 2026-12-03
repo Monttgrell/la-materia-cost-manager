@@ -26,12 +26,15 @@ def to_decimal(value: object, field_name: str = "valor") -> Decimal:
         cleaned = value.strip().replace(" ", "").replace("$", "")
         if not cleaned:
             raise ValidationError(f"El campo '{field_name}' es obligatorio.")
-        # Handle Chilean/European format like "1.234,56" vs standard "1234.56"
+        # Handle Chilean/European format like "1.234,56" or "1.250.000" vs standard "1234.56"
         if "," in cleaned and "." in cleaned:
             if cleaned.rfind(",") > cleaned.rfind("."):
                 cleaned = cleaned.replace(".", "").replace(",", ".")
             else:
                 cleaned = cleaned.replace(",", "")
+        elif cleaned.count(".") > 1:
+            # Multiple dots (e.g. "1.250.000") are unambiguously thousand separators
+            cleaned = cleaned.replace(".", "")
         elif "," in cleaned:
             # Single comma treated as decimal separator unless looks like thousands (e.g. 1,000,000)
             parts = cleaned.split(",")

@@ -707,11 +707,9 @@ class ImportService:
                 products_by_id = {p.id: p for p in prods}
 
             # Clear existing expenses first (to drop scope links cleanly), then lines
-            for old_exp in list(op.expenses):
-                session.delete(old_exp)
+            op.expenses.clear()
             session.flush()
-            for old_line in list(op.lines):
-                session.delete(old_line)
+            op.lines.clear()
             session.flush()
 
             new_line_ids: set[str] = set()
@@ -771,6 +769,7 @@ class ImportService:
                 session.add(line_model)
             session.flush()
 
+            new_expense_ids: set[str] = set()
             for idx, ed in enumerate(expenses_data, start=1):
                 desc_clean = (ed.description or "").strip()
                 if not desc_clean:
@@ -790,11 +789,16 @@ class ImportService:
                     )
 
                 exp_id = ed.expense_id or str(uuid.uuid4())
+                if exp_id in new_expense_ids:
+                    exp_id = str(uuid.uuid4())
+                new_expense_ids.add(exp_id)
                 converted = round_clp(ed.amount_origin * ed.exchange_rate)
+                cat_enum = ExpenseCategory(ed.category)
+                method_enum = ProrationMethod(ed.proration_method)
                 exp_model = ImportExpenseModel(
                     id=exp_id,
                     operation_id=op.id,
-                    category=ed.category.value,
+                    category=cat_enum.value,
                     description=desc_clean,
                     amount_origin=ed.amount_origin,
                     currency=curr,
@@ -802,7 +806,7 @@ class ImportService:
                     expense_date=ed.expense_date,
                     document_ref=(ed.document_ref or "").strip(),
                     include_in_cost=ed.include_in_cost,
-                    proration_method=ed.proration_method.value,
+                    proration_method=method_enum.value,
                     applies_to_all=ed.applies_to_all,
                     converted_clp=converted,
                 )
@@ -837,7 +841,7 @@ class ImportService:
                         "amount_origin": ed.amount_origin,
                         "currency": ed.currency,
                         "include_in_cost": ed.include_in_cost,
-                        "proration_method": ed.proration_method.value,
+                        "proration_method": ProrationMethod(ed.proration_method).value,
                     }
                     for ed in expenses_data
                 ],

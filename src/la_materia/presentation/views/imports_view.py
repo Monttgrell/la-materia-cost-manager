@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import logging
 import uuid
 from collections.abc import Callable
 from datetime import date
@@ -61,8 +62,10 @@ from la_materia.shared.enums import (
     OperationType,
     ProrationMethod,
 )
-from la_materia.shared.exceptions import LaMateriaError
+from la_materia.shared.exceptions import LaMateriaError, ValidationError
 from la_materia.shared.formatting import format_clp, format_number, format_percent, to_decimal
+
+logger = logging.getLogger(__name__)
 
 
 class ImportHeaderDialog(QDialog):
@@ -172,9 +175,6 @@ class LineEditorDialog(QDialog):
         self.currency_combo.setEditable(True)
         self.currency_combo.addItems(["USD", "EUR", "CLP", "CNY", "GBP"])
         self.currency_combo.setCurrentText(existing["currency"] if existing else default_currency)
-        self.currency_combo.currentTextChanged.connect(
-            lambda t: self.rate_edit.setText("1") if t.strip().upper() == "CLP" else None
-        )
 
         self.rate_edit = QLineEdit(
             str(existing["exchange_rate"]) if existing else str(default_rate)
@@ -223,8 +223,17 @@ class LineEditorDialog(QDialog):
         form.addRow("Volumen unitario:", v_row)
         layout.addLayout(form)
 
+        self.error_lbl = QLabel("")
+        self.error_lbl.setObjectName("BannerDanger")
+        self.error_lbl.setWordWrap(True)
+        self.error_lbl.setVisible(False)
+        layout.addWidget(self.error_lbl)
+
         if not existing:
             self._on_product_changed()
+
+        self._sync_rate_lock(self.currency_combo.currentText())
+        self.currency_combo.currentTextChanged.connect(self._sync_rate_lock)
 
         btns = QHBoxLayout()
         btns.addStretch()
@@ -232,10 +241,26 @@ class LineEditorDialog(QDialog):
         cancel_btn.clicked.connect(self.reject)
         ok_btn = QPushButton("Aceptar")
         ok_btn.setObjectName("PrimaryButton")
-        ok_btn.clicked.connect(self.accept)
+        ok_btn.clicked.connect(self._on_accept)
         btns.addWidget(cancel_btn)
         btns.addWidget(ok_btn)
         layout.addLayout(btns)
+
+    def _sync_rate_lock(self, text: str) -> None:
+        is_clp = text.strip().upper() == "CLP"
+        if is_clp:
+            self.rate_edit.setText("1")
+        self.rate_edit.setReadOnly(is_clp)
+
+    def _on_accept(self) -> None:
+        self.error_lbl.setVisible(False)
+        try:
+            self.build_record()
+        except LaMateriaError as exc:
+            self.error_lbl.setText(str(exc))
+            self.error_lbl.setVisible(True)
+            return
+        self.accept()
 
     def _on_product_changed(self) -> None:
         pid = self.product_combo.currentData()
@@ -257,13 +282,27 @@ class LineEditorDialog(QDialog):
         pid = self.product_combo.currentData()
         prod = self._products[pid]
         qty = to_decimal(self.qty_edit.text(), "cantidad")
+        if qty <= 0:
+            raise ValidationError("La cantidad debe ser mayor que cero.")
         price = to_decimal(self.price_edit.text(), "precio unitario")
+        if price < 0:
+            raise ValidationError("El precio unitario no puede ser negativo.")
         curr = self.currency_combo.currentText().strip().upper()
+        if len(curr) < 3:
+            raise ValidationError("Ingrese un código de moneda válido (ej. USD, CLP, EUR).")
         rate = to_decimal(self.rate_edit.text(), "tipo de cambio")
+        if rate <= 0:
+            raise ValidationError("El tipo de cambio debe ser mayor que cero.")
+        if curr == "CLP" and rate != Decimal("1"):
+            raise ValidationError("Para moneda CLP el tipo de cambio debe ser exactamente 1.")
         w_raw = self.weight_edit.text().strip()
         v_raw = self.vol_edit.text().strip()
         weight = to_decimal(w_raw, "peso unitario") if w_raw else None
+        if weight is not None and weight < 0:
+            raise ValidationError("El peso unitario no puede ser negativo.")
         vol = to_decimal(v_raw, "volumen unitario") if v_raw else None
+        if vol is not None and vol < 0:
+            raise ValidationError("El volumen unitario no puede ser negativo.")
         qd = self.rate_date_edit.date()
         return {
             "id": existing_id or str(uuid.uuid4()),
@@ -290,10 +329,14 @@ class ExpenseEditorDialog(QDialog):
         available_lines: list[dict],
         existing: dict | None = None,
         parent=None,
+        import_currency: str = "USD",
+        import_exchange_rate: Decimal = Decimal("1"),
     ) -> None:
         super().__init__(parent)
+        self._import_currency = (import_currency or "USD").strip().upper()
+        self._import_exchange_rate = import_exchange_rate
         self.setWindowTitle("Editar gasto" if existing else "Agregar gasto")
-        self.setMinimumWidth(500)
+        self.setMinimumWidth(520)
 
         layout = QVBoxLayout(self)
         form = QFormLayout()
@@ -307,17 +350,20 @@ class ExpenseEditorDialog(QDialog):
                 self.cat_combo.setCurrentIndex(idx)
 
         self.desc_edit = QLineEdit(existing["description"] if existing else "")
+        self.desc_edit.setPlaceholderText("ej. Flete marítimo (si queda vacío usa la categoría)")
         self.amount_edit = QLineEdit(str(existing["amount_origin"]) if existing else "0")
 
         self.currency_combo = QComboBox()
         self.currency_combo.setEditable(True)
         self.currency_combo.addItems(["CLP", "USD", "EUR", "CNY"])
         self.currency_combo.setCurrentText(existing["currency"] if existing else "CLP")
-        self.currency_combo.currentTextChanged.connect(
-            lambda t: self.rate_edit.setText("1") if t.strip().upper() == "CLP" else None
-        )
 
         self.rate_edit = QLineEdit(str(existing["exchange_rate"]) if existing else "1")
+        self._sync_rate_for_currency(self.currency_combo.currentText(), initial=True)
+        self.currency_combo.currentTextChanged.connect(
+            lambda t: self._sync_rate_for_currency(t, initial=False)
+        )
+
         self.date_edit = QDateEdit()
         self.date_edit.setCalendarPopup(True)
         ed = (existing.get("expense_date") if existing else None) or date.today()
@@ -338,7 +384,15 @@ class ExpenseEditorDialog(QDialog):
                 self.method_combo.setCurrentIndex(idx)
 
         self.all_lines_chk = QCheckBox("Aplicar a todas las líneas de la importación")
-        self.all_lines_chk.setChecked(existing["applies_to_all"] if existing else True)
+        has_lines = len(available_lines) > 0
+        self.all_lines_chk.setChecked(
+            (existing["applies_to_all"] if existing else True) or not has_lines
+        )
+        if not has_lines:
+            self.all_lines_chk.setEnabled(False)
+            self.all_lines_chk.setToolTip(
+                "Agregue líneas de producto primero para restringir el gasto a líneas específicas."
+            )
 
         self.lines_list = QListWidget()
         self.lines_list.setMaximumHeight(130)
@@ -357,7 +411,7 @@ class ExpenseEditorDialog(QDialog):
         self.lines_list.setEnabled(not self.all_lines_chk.isChecked())
 
         form.addRow("Categoría *:", self.cat_combo)
-        form.addRow("Descripción *:", self.desc_edit)
+        form.addRow("Descripción:", self.desc_edit)
         form.addRow("Monto origen *:", self.amount_edit)
         form.addRow("Moneda *:", self.currency_combo)
         form.addRow("Tipo de cambio (CLP) *:", self.rate_edit)
@@ -369,18 +423,59 @@ class ExpenseEditorDialog(QDialog):
         form.addRow("Líneas elegibles:", self.lines_list)
         layout.addLayout(form)
 
+        self.error_lbl = QLabel("")
+        self.error_lbl.setObjectName("BannerDanger")
+        self.error_lbl.setWordWrap(True)
+        self.error_lbl.setVisible(False)
+        layout.addWidget(self.error_lbl)
+
         btns = QHBoxLayout()
         btns.addStretch()
         cancel_btn = QPushButton("Cancelar")
         cancel_btn.clicked.connect(self.reject)
         ok_btn = QPushButton("Aceptar")
         ok_btn.setObjectName("PrimaryButton")
-        ok_btn.clicked.connect(self.accept)
+        ok_btn.clicked.connect(self._on_accept)
         btns.addWidget(cancel_btn)
         btns.addWidget(ok_btn)
         layout.addLayout(btns)
 
+    def _sync_rate_for_currency(self, text: str, initial: bool = False) -> None:
+        curr = text.strip().upper()
+        if curr == "CLP":
+            self.rate_edit.setText("1")
+            self.rate_edit.setReadOnly(True)
+        else:
+            self.rate_edit.setReadOnly(False)
+            if not initial and curr == self._import_currency and self._import_exchange_rate > 0:
+                self.rate_edit.setText(str(self._import_exchange_rate))
+
+    def _on_accept(self) -> None:
+        self.error_lbl.setVisible(False)
+        try:
+            self.build_record()
+        except LaMateriaError as exc:
+            self.error_lbl.setText(str(exc))
+            self.error_lbl.setVisible(True)
+            return
+        self.accept()
+
     def build_record(self, existing_id: str | None = None) -> dict:
+        cat = ExpenseCategory(self.cat_combo.currentData())
+        method = ProrationMethod(self.method_combo.currentData())
+        desc = self.desc_edit.text().strip() or EXPENSE_CATEGORY_LABELS[cat]
+        amount = to_decimal(self.amount_edit.text(), "monto gasto")
+        if amount < 0:
+            raise ValidationError("El monto del gasto no puede ser negativo.")
+        curr = self.currency_combo.currentText().strip().upper()
+        if len(curr) < 3:
+            raise ValidationError("Ingrese un código de moneda válido (ej. CLP, USD, EUR).")
+        rate = to_decimal(self.rate_edit.text(), "tipo de cambio")
+        if rate <= 0:
+            raise ValidationError("El tipo de cambio debe ser mayor que cero.")
+        if curr == "CLP" and rate != Decimal("1"):
+            raise ValidationError("Para moneda CLP el tipo de cambio debe ser exactamente 1.")
+
         applies_all = self.all_lines_chk.isChecked()
         eligible: list[str] = []
         if not applies_all:
@@ -388,18 +483,22 @@ class ExpenseEditorDialog(QDialog):
                 it = self.lines_list.item(i)
                 if it.checkState() == Qt.CheckState.Checked:
                     eligible.append(it.data(Qt.ItemDataRole.UserRole))
+            if not eligible:
+                raise ValidationError(
+                    "Seleccione al menos una línea elegible o marque 'Aplicar a todas las líneas'."
+                )
         qd = self.date_edit.date()
         return {
             "id": existing_id or str(uuid.uuid4()),
-            "category": self.cat_combo.currentData(),
-            "description": self.desc_edit.text().strip(),
-            "amount_origin": to_decimal(self.amount_edit.text(), "monto gasto"),
-            "currency": self.currency_combo.currentText().strip().upper(),
-            "exchange_rate": to_decimal(self.rate_edit.text(), "tipo de cambio"),
+            "category": cat,
+            "description": desc,
+            "amount_origin": amount,
+            "currency": curr,
+            "exchange_rate": rate,
             "expense_date": date(qd.year(), qd.month(), qd.day()),
             "document_ref": self.doc_ref_edit.text().strip(),
             "include_in_cost": self.include_chk.isChecked(),
-            "proration_method": self.method_combo.currentData(),
+            "proration_method": method,
             "applies_to_all": applies_all,
             "eligible_line_ids": tuple(eligible),
         }
@@ -737,10 +836,12 @@ class ImportsView(QWidget):
         return page
 
     def refresh(self) -> None:
+        raw_status = self.status_combo.currentData()
+        status_filter = ImportStatus(raw_status) if raw_status else None
         self._ops = self._app.imports.list_operations(
             operation_type=OperationType.IMPORT,
             search=self.search_edit.text(),
-            status=self.status_combo.currentData(),
+            status=status_filter,
             sku_filter=self.sku_filter_edit.text(),
         )
         self.ops_table.setRowCount(len(self._ops))
@@ -1261,7 +1362,15 @@ class ImportsView(QWidget):
         self._update_stale_banner()
 
     def _on_add_expense(self) -> None:
-        dlg = ExpenseEditorDialog(self._draft_lines, parent=self)
+        if self._current_detail is None:
+            return
+        hdr = self._current_detail.header
+        dlg = ExpenseEditorDialog(
+            self._draft_lines,
+            parent=self,
+            import_currency=hdr.currency,
+            import_exchange_rate=hdr.default_exchange_rate,
+        )
         if dlg.exec() != QDialog.DialogCode.Accepted:
             return
         try:
@@ -1282,7 +1391,14 @@ class ImportsView(QWidget):
         if row < 0 or row >= len(self._draft_expenses):
             return
         existing = self._draft_expenses[row]
-        dlg = ExpenseEditorDialog(self._draft_lines, existing=existing, parent=self)
+        hdr = self._current_detail.header
+        dlg = ExpenseEditorDialog(
+            self._draft_lines,
+            existing=existing,
+            parent=self,
+            import_currency=hdr.currency,
+            import_exchange_rate=hdr.default_exchange_rate,
+        )
         if dlg.exec() != QDialog.DialogCode.Accepted:
             return
         try:
@@ -1347,6 +1463,14 @@ class ImportsView(QWidget):
             return True
         except LaMateriaError as exc:
             show_error(self, "Error al guardar entradas", str(exc))
+            return False
+        except Exception as exc:
+            logger.exception("Error inesperado al guardar entradas de importación")
+            show_error(
+                self,
+                "Error inesperado al guardar entradas",
+                f"No se pudieron guardar las líneas y gastos:\n{exc}",
+            )
             return False
 
     def _on_save_entries(self) -> None:

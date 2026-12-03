@@ -2,7 +2,7 @@
 
 - **Last Updated**: 2026-12-03
 - **Branch**: `develop`
-- **Current Task**: Technical MVP complete (Phases 0–11 implemented, verified, and packaged for Windows x64).
+- **Current Task**: Fixed expense saving bug (Qt `QComboBox.currentData()` returning plain `str` for Python `StrEnum`) across Imports, Quotations, Status filter, and Settings/Users, plus inline dialog validation & multi-dot thousand parsing (31/31 tests passing).
 - **Next Task**:
   1. `T-090` — Optionally trigger manual GitHub Actions workflow `.github/workflows/build.yml` for native macOS ARM64 / x86-64 `.app` ZIP artifacts.
   2. `T-091` — Business UAT with a real La Matería operator and review of `docs/ASSUMPTIONS.md` before merging `develop` -> `main`.
