@@ -8,14 +8,14 @@ Legend: `[ ]` Pending · `[~]` In Progress · `[x]` Done · `[!]` Blocked
 - [x] `T-003` Create `AGENTS.md`, `GEMINI.md`, `PROGRESS.md`, `TASKS.md`, `HANDOFF.md`, `CHANGELOG.md`, `README.md`, `docs/` baseline
 
 ## Phase 1 — Environment & Project Skeleton
-- [ ] `T-010` Provision Python 3.12 via `uv`, configure `pyproject.toml` with pinned deps & Ruff/Pytest settings
-- [ ] `T-011` Create modular package skeleton (`domain`, `application`, `infrastructure`, `presentation`, `shared`, `tests`, `migrations`, `packaging`, `scripts`, `.github/workflows`)
+- [x] `T-010` Provision Python 3.12 via `uv`, configure `pyproject.toml` with pinned deps & Ruff/Pytest settings
+- [x] `T-011` Create modular package skeleton (`domain`, `application`, `infrastructure`, `presentation`, `shared`, `tests`, `migrations`, `packaging`, `scripts`, `.github/workflows`)
 
 ## Phase 2 — Domain Financial & Commercial Engines
-- [ ] `T-020` Implement unit normalization, `Decimal` rounding, and Largest Remainder allocator (`domain/`)
-- [ ] `T-021` Implement proration engine for 4 bases (value, quantity, weight, volume), scopes, included/excluded expenses, SKU aggregation, reconciliation (`RF-02..RF-05`, `RN-01..RN-09`)
-- [ ] `T-022` Implement commercial simulator (`RF-06`, `RN-10..RN-11`) and quotation comparator (`RF-07`)
-- [ ] `T-023` Write comprehensive unit tests (reference case, 4 bases, rounding/residuals, multi-currency, edge/error cases, perf 500×30 <= 3s, >= 90% coverage)
+- [x] `T-020` Implement unit normalization, `Decimal` rounding, and Largest Remainder allocator (`domain/`)
+- [x] `T-021` Implement proration engine for 4 bases (value, quantity, weight, volume), scopes, included/excluded expenses, SKU aggregation, reconciliation (`RF-02..RF-05`, `RN-01..RN-09`)
+- [x] `T-022` Implement commercial simulator (`RF-06`, `RN-10..RN-11`) and quotation comparator (`RF-07`)
+- [x] `T-023` Write comprehensive unit tests (reference case, 4 bases, rounding/residuals, multi-currency, edge/error cases, perf 500×30 <= 3s, >= 90% coverage)
 
 ## Phase 3 — Persistence & Migrations
 - [ ] `T-030` Define SQLAlchemy 2.x schema for all 14+ entities with FK constraints, indexes, exact Decimal storage

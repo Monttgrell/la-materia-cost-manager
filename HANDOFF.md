@@ -3,17 +3,18 @@
 - **Last Updated**: 2026-12-03
 - **Branch**: `develop`
 - **Last Pushed Commit**: `869192e` (initial commit — Phase 0 commit pending)
-- **Current Task**: Phase 0 complete (`T-001`..`T-003`).
-- **Next Task**: `T-010` — Provision Python 3.12 via `uv`, configure `pyproject.toml`, and create package skeleton (`T-011`).
+- **Current Task**: Phases 1 & 2 complete (`T-010`..`T-023`). Domain engine verified (22/22 tests, 91% domain coverage, Ruff clean).
+- **Next Task**: `T-030`..`T-032` — SQLAlchemy 2.x ORM models, SQLite pragmas/lock/storage paths, Alembic initial migration, and persistence tests.
 
 ## Relevant Files
-- `AGENTS.md`, `GEMINI.md`, `PROGRESS.md`, `TASKS.md`, `CHANGELOG.md`
-- `docs/requirements/LM-PRR-ERS-v0.1.txt`, `docs/requirements/LM-PRR-ERS-v0.1.md`
-- `docs/ARCHITECTURE.md`, `docs/ASSUMPTIONS.md`, `docs/TRACEABILITY.md`, `docs/KNOWN_LIMITATIONS.md`
-- `docs/adr/ADR-001-stack-and-architecture.md`
+- `pyproject.toml`, `uv.lock`, `.python-version`
+- `src/la_materia/shared/{enums,exceptions,formatting,logging_config}.py`
+- `src/la_materia/domain/{units,rounding,proration,commercial,comparator}.py`
+- `tests/unit/test_{proration,commercial,comparator,performance,formatting_and_units}.py`
 
 ## Tests & Commands
-- Not yet configured (Phase 1).
+- `.venv\Scripts\pytest.exe tests/unit --cov=la_materia.domain` -> 22 passed, 91% coverage.
+- `.venv\Scripts\ruff.exe check src tests` -> 0 errors.
 
 ## Known Blockers / Decisions
 - Repository `Monttgrell/la-materia-cost-manager` is currently public; owner explicitly authorized working in the public repository on 2026-12-03. Strictly never commit real business data, credentials, `.db`/`.sqlite*`, or `.env`.

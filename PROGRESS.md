@@ -2,16 +2,16 @@
 
 ## Current Status
 - **Active Branch**: `develop`
-- **Current Phase**: Phase 0 complete -> Starting Phase 1 (Python environment, dependencies, project skeleton)
-- **Overall Milestone**: Shared memory, ERS preservation, architecture, assumptions, and traceability initialized.
+- **Current Phase**: Phases 1 & 2 complete -> Starting Phase 3 (SQLAlchemy models, Alembic migrations, SQLite persistence)
+- **Overall Milestone**: Python 3.12 env + pinned deps + pure domain financial/commercial/comparator engines verified (22/22 unit tests passing, 91% domain branch coverage, 500×30 benchmark < 0.5s).
 
 ## Phases Overview
 | Phase | Description | Status |
 | --- | --- | --- |
 | Phase 0 | Repo initialization, ERS preservation, shared memory docs | Done |
-| Phase 1 | Python 3.12 env (`uv`), `pyproject.toml`, package layout, Ruff/Pytest | In Progress |
-| Phase 2 | Pure domain financial proration, commercial simulator, comparator + unit tests | Pending |
-| Phase 3 | SQLAlchemy ORM models, SQLite pragmas/locks, Alembic migrations | Pending |
+| Phase 1 | Python 3.12 env (`uv`), `pyproject.toml`, package layout, Ruff/Pytest | Done |
+| Phase 2 | Pure domain financial proration, commercial simulator, comparator + unit tests | Done |
+| Phase 3 | SQLAlchemy ORM models, SQLite pragmas/locks, Alembic migrations | In Progress |
 | Phase 4 | Application services (suppliers, products, imports, expenses, calc) | Pending |
 | Phase 5 | PySide6 desktop UI (shell, dashboard, masters, imports editor, results) | Pending |
 | Phase 6 | Commercial simulator & quotation comparator UI + services | Pending |
