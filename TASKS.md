@@ -30,9 +30,9 @@ Legend: `[ ]` Pending · `[~]` In Progress · `[x]` Done · `[!]` Blocked
 - [x] `T-044` Implement Settings, consistent SQLite online backup (`sqlite3.backup`), daily auto-backup, and validated restore (`M11`, `RNF-04`)
 
 ## Phase 7 — Excel Import / Export
-- [ ] `T-050` Implement `.xlsx` template generator (suppliers, products, imports, lines, expenses) (`RF-09`, `M10`)
-- [ ] `T-051` Implement safe Excel reader/validator (headers, types, FKs, duplicates, preview, transactional commit, error by sheet/row/col/reason) (`RNF-07`)
-- [ ] `T-052` Implement reconciled Excel exporters with formula-injection neutralization + tests
+- [x] `T-050` Implement `.xlsx` template generator (suppliers, products, imports, lines, expenses) (`RF-09`, `M10`)
+- [x] `T-051` Implement safe Excel reader/validator (headers, types, FKs, duplicates, preview, transactional commit, error by sheet/row/col/reason) (`RNF-07`)
+- [x] `T-052` Implement reconciled Excel exporters with formula-injection neutralization + tests
 
 ## Phase 5 & 6 — PySide6 Desktop UI
 - [ ] `T-060` Build app bootstrap, QSS theme (HiDPI light neutral + discreet green accents), login & first-admin wizard, sidebar shell

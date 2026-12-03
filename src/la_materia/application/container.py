@@ -12,6 +12,7 @@ from la_materia.application.services.dashboard_settings_service import (
     DashboardService,
     SettingsAndBackupService,
 )
+from la_materia.application.services.excel_service import ExcelService
 from la_materia.application.services.import_service import ImportService
 from la_materia.application.services.quotation_service import QuotationService
 from la_materia.infrastructure.db.session import DatabaseManager
@@ -53,6 +54,14 @@ class AppContainer:
         self.quotations = QuotationService(self.db, self.imports)
         self.dashboard = DashboardService(self.db)
         self.settings = SettingsAndBackupService(self.db, self.storage_paths)
+        self.excel = ExcelService(
+            db=self.db,
+            suppliers=self.suppliers,
+            products=self.products,
+            imports=self.imports,
+            commercial=self.commercial,
+            quotations=self.quotations,
+        )
 
     @classmethod
     def create(

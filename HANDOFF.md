@@ -3,16 +3,16 @@
 - **Last Updated**: 2026-12-03
 - **Branch**: `develop`
 - **Last Pushed Commit**: `869192e` (initial commit — Phase 0 commit pending)
-- **Current Task**: Application services (`T-040`..`T-044`) complete and verified end-to-end (26/26 tests, Ruff clean).
-- **Next Task**: `T-050`..`T-052` — Secure Excel templates, preview + transactional import, and reconciled exports with formula-injection neutralization.
+- **Current Task**: Secure Excel module (`T-050`..`T-052`) complete and verified (28/28 tests, Ruff clean).
+- **Next Task**: `T-060`..`T-065` — PySide6 Desktop UI (theme, login/first-admin wizard, sidebar shell, all 9 navigation modules: Inicio, Importaciones, Productos, Proveedores, Cotizaciones, Simulador, Historial, Importar/Exportar, Configuración).
 
 ## Relevant Files
-- `src/la_materia/application/{security,audit,container}.py`
-- `src/la_materia/application/services/{auth_service,catalog_service,import_service,commercial_service,quotation_service,dashboard_settings_service}.py`
-- `tests/integration/test_application_services.py`
+- `src/la_materia/infrastructure/excel/workbook.py`
+- `src/la_materia/application/services/excel_service.py`
+- `tests/integration/test_excel.py`
 
 ## Tests & Commands
-- `.venv\Scripts\pytest.exe` -> 26 passed.
+- `.venv\Scripts\pytest.exe` -> 28 passed.
 - `.venv\Scripts\ruff.exe check src tests` -> 0 errors.
 
 ## Known Blockers / Decisions
